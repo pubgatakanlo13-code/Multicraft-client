@@ -1,0 +1,46 @@
+name: android
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up JDK 21
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'temurin'
+        java-version: '21'
+        
+    - name: Set up Gradle
+      uses: gradle/actions/setup-gradle@v3
+      
+    - name: Install GNU gettext
+      run: sudo apt-get update && sudo apt-get install -y gettext
+      
+    - name: Install glslang
+      run: |
+        v=16.6.0
+        curl -sSL https://github.com/KhronosGroup/glslang/releases/download/main-tot/glslang-master-linux-Release.zip -o glslang.zip
+        sudo unzip glslang.zip -d /usr/local/bin/
+        sudo chmod +x /usr/local/bin/bin/glslangValidator
+        glslangValidator --version
+
+    - name: Build with Gradle (Debug armeabi-v7a)
+      run: |
+        cd Android
+        chmod +x gradlew
+        ./gradlew assembleDebug -Pandroid.injected.build.abi=armeabi-v7a
+        
+    - name: Upload APK
+      uses: actions/upload-artifact@v4
+      with:
+        name: MultiCraft-armeabi-v7a-debug
+        path: Android/app/build/outputs/apk/debug/*.apk
