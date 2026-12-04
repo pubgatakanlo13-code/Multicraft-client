@@ -22,15 +22,10 @@ jobs:
     - name: Set up Gradle
       uses: gradle/actions/setup-gradle@v3
       
-    - name: Install GNU gettext
-      run: sudo apt-get update && sudo apt-get install -y gettext
-      
-    - name: Install glslang
+    - name: Install Dependencies (gettext & glslang)
       run: |
-        v=16.6.0
-        curl -sSL https://github.com/KhronosGroup/glslang/releases/download/main-tot/glslang-master-linux-Release.zip -o glslang.zip
-        sudo unzip glslang.zip -d /usr/local/bin/
-        sudo chmod +x /usr/local/bin/bin/glslangValidator
+        sudo apt-get update
+        sudo apt-get install -y gettext glslang-tools
         glslangValidator --version
 
     - name: Build with Gradle (Debug armeabi-v7a)
